@@ -1,25 +1,33 @@
 <section class="accounts-page">
   <header class="accounts-header">
     <div>
-      <h1>Cuentas y Saldos</h1>
+      <h1>Cuentas y Pagos</h1>
       @if (selectedCustomer(); as customer) {
         <p class="subtitle">
-          Titular: <strong>{{ customer.name }}</strong> · Doc: {{ customer.identityDocument }}
+          Cliente: <strong>{{ customer.name }}</strong> · Nro ID: {{ customer.identityDocument }}
         </p>
       } @else {
         <p class="subtitle">Selecciona un cliente en la barra superior para consultar sus cuentas.</p>
       }
     </div>
 
-    <p-button
-      label="Actualizar"
-      icon="pi pi-refresh"
-      severity="secondary"
-      [outlined]="true"
-      [loading]="loading()"
-      [disabled]="!selectedCustomer()"
-      (onClick)="refresh()"
-    />
+    <div class="header-actions">
+      <p-button
+        label="Actualizar"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        [loading]="loading()"
+        [disabled]="!selectedCustomer()"
+        (onClick)="refresh()"
+      />
+      <p-button
+        label="Nuevo Pago"
+        icon="pi pi-plus"
+        [disabled]="!selectedCustomer() || accounts().length === 0"
+        (onClick)="openPaymentDialog()"
+      />
+    </div>
   </header>
 
   @if (errorMessage(); as error) {
@@ -53,7 +61,7 @@
                 {{ account.accountNumber }}
               </span>
               @if (selectedAccountId() === account.id) {
-                <p-tag value="Seleccionada" severity="success" />
+                <p-tag value="Activa" severity="success" />
               }
             </div>
           </ng-template>
@@ -70,13 +78,13 @@
           <ng-template #footer>
             <div class="card-actions">
               <p-button
-                label="Realizar pago"
+                label="Pagar"
                 icon="pi pi-credit-card"
                 size="small"
-                (onClick)="goToPayments(account, $event)"
+                (onClick)="openPaymentDialog(account, $event)"
               />
               <p-button
-                label="Ver actividad"
+                label="Movimientos"
                 icon="pi pi-list"
                 severity="secondary"
                 [outlined]="true"
@@ -88,5 +96,252 @@
         </p-card>
       }
     </div>
+
+    @if (selectedAccount(); as account) {
+      <p-card class="payments-section">
+        <ng-template #title>
+          <div class="payments-title">
+            <span>Pagos realizados · {{ account.accountNumber }}</span>
+            <p-tag [value]="payments().length + ' pago(s)'" severity="info" />
+          </div>
+        </ng-template>
+        <ng-template #subtitle>
+          Expande un pago para ver el detalle devoluciones.
+        </ng-template>
+
+        <p-table
+          [value]="payments()"
+          dataKey="id"
+          [expandedRowKeys]="expandedPaymentKeys()"
+          [loading]="loadingPayments()"
+          [tableStyle]="{ 'min-width': '40rem' }"
+        >
+          <ng-template #header>
+            <tr>
+              <th style="width: 3rem"></th>
+              <th>Fecha</th>
+              <th>Comercio</th>
+              <th>Monto</th>
+              <th style="width: 10rem">Acción</th>
+            </tr>
+          </ng-template>
+
+          <ng-template #body let-payment let-expanded="expanded">
+            <tr>
+              <td>
+                <p-button
+                  type="button"
+                  [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  [text]="true"
+                  [rounded]="true"
+                  size="small"
+                  (onClick)="togglePaymentRow(payment)"
+                />
+              </td>
+              <td>{{ payment.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ payment.merchantName }}</td>
+              <td>
+                <strong>{{ payment.amount | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+              </td>
+              <td>
+                <p-button
+                  label="Devolución"
+                  icon="pi pi-replay"
+                  severity="warn"
+                  [outlined]="false"
+                  size="small"
+                  (onClick)="openRefundDialog(payment)"
+                />
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template #expandedrow let-payment>
+            <tr>
+              <td colspan="5">
+                <div class="refunds-panel">
+                  @if (loadingRefundsFor()[payment.id]) {
+                    <p class="refunds-empty">Cargando devoluciones...</p>
+                  } @else {
+                    <div class="refunds-summary">
+                      <span>
+                        Devuelto:
+                        <strong>{{ getRefundedTotal(payment.id) | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+                      </span>
+                      <span>
+                        Disponible por devolver:
+                        <strong>{{ getRemainingRefundable(payment) | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+                      </span>
+                    </div>
+
+                    @if ((refundsByPayment()[payment.id] ?? []).length === 0) {
+                      <p class="refunds-empty">Este pago no tiene devoluciones registradas.</p>
+                    } @else {
+                      <p-table [value]="refundsByPayment()[payment.id]" size="small">
+                        <ng-template #header>
+                          <tr>
+                            <th>Fecha devolución</th>
+                            <th>Monto devuelto</th>
+                          </tr>
+                        </ng-template>
+                        <ng-template #body let-refund>
+                          <tr>
+                            <td>{{ refund.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                            <td>{{ refund.amount | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                          </tr>
+                        </ng-template>
+                      </p-table>
+                    }
+                  }
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="5" class="empty-cell">No hay pagos registrados para esta cuenta.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    }
   }
 </section>
+
+<p-dialog
+  header="Realizar Pago"
+  [(visible)]="paymentDialogVisible"
+  [modal]="true"
+  [style]="{ width: '28rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()" class="dialog-form">
+    <div class="field">
+      <label for="pay-account">Cuenta origen</label>
+      <p-select
+        inputId="pay-account"
+        formControlName="accountId"
+        [options]="accountOptions()"
+        optionLabel="label"
+        optionValue="id"
+        appendTo="body"
+        placeholder="Selecciona una cuenta"
+      />
+    </div>
+
+    <div class="field">
+      <label for="pay-merchant">Comercio</label>
+      <p-select
+        inputId="pay-merchant"
+        formControlName="merchantId"
+        [options]="merchants()"
+        optionLabel="name"
+        optionValue="id"
+        appendTo="body"
+        placeholder="Selecciona un comercio"
+      />
+    </div>
+
+    <div class="field">
+      <label for="pay-amount">Monto</label>
+      <p-inputnumber
+        inputId="pay-amount"
+        formControlName="amount"
+        mode="currency"
+        currency="USD"
+        locale="en-US"
+        [min]="0.01"
+      />
+    </div>
+
+    @if (hasInsufficientBalance) {
+      <p-message
+        severity="warn"
+        text="El monto supera el saldo disponible de la cuenta seleccionada."
+      />
+    }
+
+    <div class="dialog-actions">
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        type="button"
+        (onClick)="paymentDialogVisible.set(false)"
+      />
+      <p-button
+        label="Confirmar pago"
+        icon="pi pi-check"
+        type="submit"
+        [loading]="submittingPayment()"
+        [disabled]="paymentForm.invalid || hasInsufficientBalance"
+      />
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  header="Solicitar Devolución"
+  [(visible)]="refundDialogVisible"
+  [modal]="true"
+  [style]="{ width: '26rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (activeRefundPayment(); as payment) {
+    <form [formGroup]="refundForm" (ngSubmit)="submitRefund()" class="dialog-form">
+      <div class="refund-info">
+        <div><span>Comercio:</span> <strong>{{ payment.merchantName }}</strong></div>
+        <div>
+          <span>Monto pagado:</span>
+          <strong>{{ payment.amount | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+        </div>
+        <div>
+          <span>Disponible para devolver:</span>
+          @if (loadingRefundsFor()[payment.id]) {
+            <strong>Calculando...</strong>
+          } @else {
+            <strong>{{ getRemainingRefundable(payment) | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="refund-amount">Monto a devolver</label>
+        <p-inputnumber
+          inputId="refund-amount"
+          formControlName="amount"
+          mode="currency"
+          currency="USD"
+          locale="en-US"
+          [min]="0.01"
+        />
+      </div>
+
+      @if (!loadingRefundsFor()[payment.id] && exceedsRefundLimit) {
+        <p-message
+          severity="warn"
+          text="El monto supera el saldo disponible por devolver de este pago."
+        />
+      }
+
+      <div class="dialog-actions">
+        <p-button
+          label="Cancelar"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          (onClick)="refundDialogVisible.set(false)"
+        />
+        <p-button
+          label="Confirmar devolución"
+          icon="pi pi-check"
+          severity="warn"
+          type="submit"
+          [loading]="submittingRefund()"
+          [disabled]="loadingRefundsFor()[payment.id] || refundForm.invalid || exceedsRefundLimit || getRemainingRefundable(payment) === 0"
+        />
+      </div>
+    </form>
+  }
+</p-dialog>

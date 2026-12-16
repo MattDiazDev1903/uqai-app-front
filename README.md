@@ -1,6 +1,6 @@
 # UQAI App – Frontend
 
-Aplicación web desarrollada con **Angular 21** y **PrimeNG 21** para la gestión de cuentas bancarias, pagos a comercios, devoluciones y consulta de movimientos.
+Aplicación web desarrollada con **Angular 21** (componentes standalone) y **PrimeNG 21** para la gestión de cuentas bancarias, pagos a comercios, devoluciones y consulta de movimientos.
 
 ## Requisitos previos
 
@@ -16,13 +16,13 @@ Aplicación web desarrollada con **Angular 21** y **PrimeNG 21** para la gestió
 cp .env.example .env
 ```
 
-2. Configura la URL base de la API en `.env`:
+2. Ajusta la URL base de la API en `.env`:
 
 ```env
 API_BASE_URL=http://localhost:8080/api
 ```
 
-Al ejecutar `npm start` (o manualmente `npm run env:sync`), el script `scripts/sync-env.mjs` sincroniza `API_BASE_URL` hacia `src/environments/environment.development.ts`.
+Al ejecutar `npm start` o `npm run build` (o manualmente `npm run env:sync`), el script [`scripts/sync-env.mjs`](./scripts/sync-env.mjs) genera automáticamente `src/environments/environment.ts` y `src/environments/environment.development.ts` (excluidos de Git).
 
 ## Comandos principales
 
@@ -40,18 +40,29 @@ npm run build
 npm test
 ```
 
+## Funcionalidades implementadas
+
+- **Selector global de cliente** en la barra superior para cambiar entre los titulares disponibles.
+- **Cuentas y Pagos (`/accounts`)**:
+  - Grid de cards con las cuentas del cliente y su saldo disponible.
+  - Diálogo **Realizar Pago** (accesible globalmente o desde una cuenta) para elegir cuenta origen, comercio y monto, con validación de saldo y actualización automática.
+  - Listado de pagos de la cuenta seleccionada con filas expandibles para consultar sus devoluciones y crear devoluciones totales o parciales sin exceder el monto original.
+- **Movimientos (`/movements`)**:
+  - Consulta cronológica de movimientos (`PAGO` | `DEVOLUCION`) por cuenta, accesible desde el menú principal o directamente desde cada card de cuenta.
+
 ## Estructura del proyecto
 
 ```text
+scripts/
+└── sync-env.mjs                # Sincroniza .env hacia src/environments/
 src/
-├── environments/               # Configuración de entornos (development / production)
+├── environments/               # Generado automáticamente desde .env (ignorado en Git)
 └── app/
     ├── core/
     │   ├── config/             # API_BASE_URL
     │   ├── models/             # Interfaces y tipos del dominio bancario
     │   └── services/           # Servicios HTTP (Customer, Account, Merchant, Payment, Refund, Movement)
     └── features/
-        ├── accounts/           # Consulta de cuentas y saldos
-        ├── payments/           # Registro de pagos y devoluciones
+        ├── accounts/           # Cuentas, saldos, pagos y devoluciones
         └── movements/          # Historial de movimientos por cuenta
 ```

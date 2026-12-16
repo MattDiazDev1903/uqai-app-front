@@ -1,14 +1,15 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { MenubarModule } from 'primeng/menubar';
 import { SelectModule } from 'primeng/select';
+import { ToastModule } from 'primeng/toast';
 import { CustomerService } from './core/services/customer.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, FormsModule, MenubarModule, SelectModule],
+  imports: [RouterOutlet, FormsModule, MenubarModule, SelectModule, ToastModule],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -22,7 +23,6 @@ export class App implements OnInit {
 
   protected readonly menuItems: MenuItem[] = [
     { label: 'Cuentas', icon: 'pi pi-wallet', routerLink: '/accounts' },
-    { label: 'Pagos y Devoluciones', icon: 'pi pi-credit-card', routerLink: '/payments' },
     { label: 'Movimientos', icon: 'pi pi-list', routerLink: '/movements' },
   ];
 

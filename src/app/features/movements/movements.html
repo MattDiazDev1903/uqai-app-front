@@ -1,1 +1,100 @@
-<p>movements works!</p>
+<section class="movements-page">
+  <header class="movements-header">
+    <div>
+      <h1>Movimientos de Cuenta</h1>
+      @if (selectedCustomer(); as customer) {
+        <p class="subtitle">
+          Titular: <strong>{{ customer.name }}</strong> · Doc: {{ customer.identityDocument }}
+        </p>
+      } @else {
+        <p class="subtitle">Selecciona un cliente en la barra superior para consultar sus movimientos.</p>
+      }
+    </div>
+
+    <div class="header-controls">
+      <p-select
+        [options]="accountOptions()"
+        [ngModel]="selectedAccountId()"
+        (ngModelChange)="onAccountChange($event)"
+        optionLabel="label"
+        optionValue="id"
+        [loading]="loadingAccounts()"
+        [disabled]="accounts().length === 0"
+        placeholder="Seleccionar cuenta"
+        emptyMessage="Sin cuentas disponibles"
+      />
+      <p-button
+        label="Actualizar"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [outlined]="true"
+        [loading]="loadingMovements()"
+        [disabled]="selectedAccountId() === null"
+        (onClick)="refresh()"
+      />
+    </div>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <p-message severity="error" [text]="error" />
+  } @else if (!selectedCustomer()) {
+    <p-message severity="info" text="No hay un cliente seleccionado." />
+  } @else if (!loadingAccounts() && accounts().length === 0) {
+    <p-message severity="warn" text="Este cliente no tiene cuentas registradas." />
+  } @else if (selectedAccount(); as account) {
+    <p-card>
+      <ng-template #title>
+        <div class="table-title">
+          <span>Cuenta {{ account.accountNumber }}</span>
+          <p-tag
+            [value]="'Saldo: ' + (account.balance | currency: 'USD' : 'symbol' : '1.2-2')"
+            severity="info"
+          />
+        </div>
+      </ng-template>
+      <ng-template #subtitle>
+        Movimientos ordenados del más reciente al más antiguo.
+      </ng-template>
+
+      <p-table
+        [value]="movements()"
+        [loading]="loadingMovements()"
+        [paginator]="movements().length > 10"
+        [rows]="10"
+        [tableStyle]="{ 'min-width': '32rem' }"
+      >
+        <ng-template #header>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th class="amount-col">Monto</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-movement>
+          <tr>
+            <td>{{ movement.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <p-tag
+                [value]="movement.type"
+                [severity]="movement.type === 'DEVOLUCION' ? 'success' : 'warn'"
+              />
+            </td>
+            <td class="amount-col">
+              <span [class.amount-in]="movement.type === 'DEVOLUCION'" [class.amount-out]="movement.type === 'PAGO'">
+                {{ movement.type === 'DEVOLUCION' ? '+' : '-' }}
+                {{ movement.amount | currency: 'USD' : 'symbol' : '1.2-2' }}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="3" class="empty-cell">No hay movimientos registrados para esta cuenta.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  }
+</section>

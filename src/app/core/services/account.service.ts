@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { Account } from '../models/banking.models';
+import { Account, ApiResponse } from '../models/banking.models';
 
 @Injectable({
   providedIn: 'root',
@@ -15,11 +15,15 @@ export class AccountService {
 
   getByCustomerId(customerId: number): Observable<Account[]> {
     const params = new HttpParams().set('customerId', customerId);
-    return this.http.get<Account[]>(this.baseUrl, { params });
+    return this.http
+      .get<ApiResponse<Account[]>>(this.baseUrl, { params })
+      .pipe(map((res) => res.data));
   }
 
   getById(id: number): Observable<Account> {
-    return this.http.get<Account>(`${this.baseUrl}/${id}`);
+    return this.http
+      .get<ApiResponse<Account>>(`${this.baseUrl}/${id}`)
+      .pipe(map((res) => res.data));
   }
 
   selectAccount(accountId: number | null): void {

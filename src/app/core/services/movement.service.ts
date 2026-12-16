@@ -1,8 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { Movement } from '../models/banking.models';
+import { ApiResponse, Movement } from '../models/banking.models';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,8 @@ export class MovementService {
   private readonly baseUrl = `${API_BASE_URL}/movements`;
 
   getByAccountId(accountId: number): Observable<Movement[]> {
-    const params = new HttpParams().set('accountId', accountId);
-    return this.http.get<Movement[]>(this.baseUrl, { params });
+    return this.http
+      .get<ApiResponse<Movement[]>>(`${this.baseUrl}/account/${accountId}`)
+      .pipe(map((res) => res.data));
   }
 }

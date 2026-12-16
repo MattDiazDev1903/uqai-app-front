@@ -1,3 +1,18 @@
+export interface ApiResponse<T> {
+  status: number;
+  message: string;
+  data: T;
+  timestamp: string;
+}
+
+export interface ApiError {
+  status: number;
+  error: string;
+  message: string;
+  timestamp: string;
+  details: string[];
+}
+
 export interface Customer {
   id: number;
   name: string;

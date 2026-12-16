@@ -1,0 +1,58 @@
+.movements-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.movements-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    margin: 0.25rem 0 0;
+    color: var(--p-text-muted-color);
+  }
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.table-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.amount-col {
+  text-align: right;
+}
+
+.amount-in {
+  font-weight: 700;
+  color: var(--p-green-600, #16a34a);
+}
+
+.amount-out {
+  font-weight: 700;
+  color: var(--p-red-600, #dc2626);
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--p-text-muted-color);
+  padding: 1rem 0;
+}

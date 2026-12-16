@@ -1,8 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { CreatePaymentRequest, Payment } from '../models/banking.models';
+import { ApiResponse, CreatePaymentRequest, Payment } from '../models/banking.models';
 
 @Injectable({
   providedIn: 'root',
@@ -13,14 +13,12 @@ export class PaymentService {
 
   getByAccountId(accountId: number): Observable<Payment[]> {
     const params = new HttpParams().set('accountId', accountId);
-    return this.http.get<Payment[]>(this.baseUrl, { params });
+    return this.http
+      .get<ApiResponse<Payment[]>>(this.baseUrl, { params })
+      .pipe(map((res) => res.data));
   }
 
-  getById(id: number): Observable<Payment> {
-    return this.http.get<Payment>(`${this.baseUrl}/${id}`);
-  }
-
-  create(request: CreatePaymentRequest): Observable<Payment> {
-    return this.http.post<Payment>(this.baseUrl, request);
+  create(request: CreatePaymentRequest): Observable<ApiResponse<Payment>> {
+    return this.http.post<ApiResponse<Payment>>(this.baseUrl, request);
   }
 }

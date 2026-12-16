@@ -1,8 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { CreateRefundRequest, Refund } from '../models/banking.models';
+import { ApiResponse, CreateRefundRequest, Refund } from '../models/banking.models';
 
 @Injectable({
   providedIn: 'root',
@@ -12,11 +12,12 @@ export class RefundService {
   private readonly baseUrl = `${API_BASE_URL}/refunds`;
 
   getByPaymentId(paymentId: number): Observable<Refund[]> {
-    const params = new HttpParams().set('paymentId', paymentId);
-    return this.http.get<Refund[]>(this.baseUrl, { params });
+    return this.http
+      .get<ApiResponse<Refund[]>>(`${this.baseUrl}/payment/${paymentId}`)
+      .pipe(map((res) => res.data));
   }
 
-  create(request: CreateRefundRequest): Observable<Refund> {
-    return this.http.post<Refund>(this.baseUrl, request);
+  create(request: CreateRefundRequest): Observable<ApiResponse<Refund>> {
+    return this.http.post<ApiResponse<Refund>>(this.baseUrl, request);
   }
 }
