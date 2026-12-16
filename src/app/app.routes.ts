@@ -8,15 +8,15 @@ export const routes: Routes = [
   },
   {
     path: 'accounts',
-    loadComponent: () => import('./features/accounts/accounts.page').then((m) => m.AccountsPage)
+    loadComponent: () => import('./features/accounts/accounts').then((m) => m.Accounts)
   },
   {
     path: 'payments',
-    loadComponent: () => import('./features/payments/payments.page').then((m) => m.PaymentsPage)
+    loadComponent: () => import('./features/payments/payments').then((m) => m.Payments)
   },
   {
     path: 'movements',
-    loadComponent: () => import('./features/movements/movements.page').then((m) => m.MovementsPage)
+    loadComponent: () => import('./features/movements/movements').then((m) => m.Movements)
   },
   {
     path: '**',

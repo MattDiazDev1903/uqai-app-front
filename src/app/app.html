@@ -6,6 +6,31 @@
         <span>UQAI App</span>
       </span>
     </ng-template>
+
+    <ng-template #end>
+      <div class="app-customer-selector">
+        <i class="pi pi-user"></i>
+        <p-select
+          [options]="customers()"
+          [ngModel]="selectedCustomerId()"
+          (ngModelChange)="onCustomerChange($event)"
+          optionLabel="name"
+          optionValue="id"
+          [loading]="loadingCustomers()"
+          placeholder="Seleccionar cliente"
+          emptyMessage="Sin clientes disponibles"
+          size="small"
+          styleClass="customer-select"
+        >
+          <ng-template #item let-customer>
+            <div class="customer-option">
+              <span class="customer-name">{{ customer.name }}</span>
+              <small class="customer-doc">{{ customer.identityDocument }}</small>
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+    </ng-template>
   </p-menubar>
 
   <main class="app-content">

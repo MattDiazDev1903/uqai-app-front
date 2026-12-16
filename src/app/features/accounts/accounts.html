@@ -1,0 +1,92 @@
+<section class="accounts-page">
+  <header class="accounts-header">
+    <div>
+      <h1>Cuentas y Saldos</h1>
+      @if (selectedCustomer(); as customer) {
+        <p class="subtitle">
+          Titular: <strong>{{ customer.name }}</strong> · Doc: {{ customer.identityDocument }}
+        </p>
+      } @else {
+        <p class="subtitle">Selecciona un cliente en la barra superior para consultar sus cuentas.</p>
+      }
+    </div>
+
+    <p-button
+      label="Actualizar"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      [loading]="loading()"
+      [disabled]="!selectedCustomer()"
+      (onClick)="refresh()"
+    />
+  </header>
+
+  @if (errorMessage(); as error) {
+    <p-message severity="error" [text]="error" />
+  } @else if (loading()) {
+    <div class="accounts-grid">
+      @for (item of [1, 2, 3]; track item) {
+        <p-card>
+          <p-skeleton width="60%" height="1.25rem" styleClass="mb-3" />
+          <p-skeleton width="45%" height="2rem" styleClass="mb-4" />
+          <p-skeleton width="100%" height="2.25rem" />
+        </p-card>
+      }
+    </div>
+  } @else if (!selectedCustomer()) {
+    <p-message severity="info" text="No hay un cliente seleccionado." />
+  } @else if (accounts().length === 0) {
+    <p-message severity="warn" text="Este cliente no tiene cuentas registradas." />
+  } @else {
+    <div class="accounts-grid">
+      @for (account of accounts(); track account.id) {
+        <p-card
+          class="account-card"
+          [class.is-selected]="selectedAccountId() === account.id"
+          (click)="selectAccount(account)"
+        >
+          <ng-template #title>
+            <div class="card-title-row">
+              <span class="account-number">
+                <i class="pi pi-wallet"></i>
+                {{ account.accountNumber }}
+              </span>
+              @if (selectedAccountId() === account.id) {
+                <p-tag value="Seleccionada" severity="success" />
+              }
+            </div>
+          </ng-template>
+
+          <ng-template #subtitle>Cuenta N.º {{ account.id }}</ng-template>
+
+          <div class="balance-block">
+            <span class="balance-label">Saldo disponible</span>
+            <span class="balance-value">
+              {{ account.balance | currency: 'USD' : 'symbol' : '1.2-2' }}
+            </span>
+          </div>
+
+          <ng-template #footer>
+            <div class="card-actions">
+              <p-button
+                label="Realizar pago"
+                icon="pi pi-credit-card"
+                size="small"
+                (onClick)="goToPayments(account, $event)"
+              />
+              <p-button
+                label="Ver actividad"
+                icon="pi pi-list"
+                severity="secondary"
+                [outlined]="true"
+                size="small"
+                (onClick)="goToMovements(account, $event)"
+              />
+            </div>
+          </ng-template>
+        </p-card>
+      }
+    </div>
+  }
+</section>
